@@ -305,19 +305,31 @@ class _DashboardPageState extends State<DashboardPage> {
           );
         }
         final stats = state is DailyForestStatsLoadedState ? state : null;
+        final theme = Theme.of(context);
         return Card(
-          color: Colors.green.shade50,
+          color: theme.colorScheme.primaryContainer,
           child: ListTile(
             contentPadding: const EdgeInsets.all(20),
             leading: CircleAvatar(
-              backgroundColor: Colors.green.shade100,
-              child: const Icon(Icons.park, color: Colors.green),
+              backgroundColor: theme.colorScheme.surface,
+              child: Icon(Icons.park, color: theme.colorScheme.primary),
             ),
-            title: const Text('Tu Bosque Hoy',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text(stats == null || stats.treesPlanted == 0
-                ? 'Aún no has plantado árboles hoy. ¡Inicia una sesión Pomodoro!'
-                : '${stats.treesPlanted} árboles plantados (${stats.focusMinutes} min de enfoque)'),
+            title: Semantics(
+              header: true,
+              child: Text(
+                'Tu Bosque Hoy',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+              ),
+            ),
+            subtitle: Text(
+              stats == null || stats.treesPlanted == 0
+                  ? 'Aún no has plantado árboles hoy. ¡Inicia una sesión Pomodoro!'
+                  : '${stats.treesPlanted} árboles plantados (${stats.focusMinutes} min de enfoque)',
+              style: TextStyle(color: theme.colorScheme.onPrimaryContainer),
+            ),
           ),
         );
       },
@@ -337,7 +349,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   Text('Google Calendar',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   SizedBox(height: 12),
-                  LinearProgressIndicator(),
+                  LinearProgressIndicator(
+                    semanticsLabel: 'Sincronizando con Google Calendar',
+                  ),
                   SizedBox(height: 8),
                   Text('Evaluando disponibilidad en tu agenda...'),
                 ],
@@ -369,8 +383,8 @@ class _DashboardPageState extends State<DashboardPage> {
           return Card(
               child: ListTile(
                   contentPadding: const EdgeInsets.all(16),
-                  leading:
-                      const Icon(Icons.event_available, color: Colors.green),
+                  leading: Icon(Icons.event_available,
+                      color: Theme.of(context).colorScheme.primary),
                   title: const Text('Bloque agendado'),
                   subtitle: Text(state.message)));
         }
@@ -438,7 +452,11 @@ class _DashboardPageState extends State<DashboardPage> {
                     const SizedBox(height: 8),
                     Text('${state.totalScreenTimeMinutes} min consumidos hoy'),
                     const SizedBox(height: 8),
-                    LinearProgressIndicator(value: progress),
+                    LinearProgressIndicator(
+                      value: progress,
+                      semanticsLabel: 'Progreso de tiempo de pantalla hoy',
+                      semanticsValue: '${(progress * 100).round()}%',
+                    ),
                   ]),
             ),
           );

@@ -176,17 +176,20 @@ class _TasksPageState extends State<TasksPage> {
           children: [
             Row(
               children: [
-                Checkbox(
-                  value: task.isCompleted,
-                  onChanged: (value) {
-                    if (value == null) return;
-                    context.read<TaskBloc>().add(
-                          ToggleTaskCompletionEvent(
-                            uuid: task.uuid,
-                            isCompleted: value,
-                          ),
-                        );
-                  },
+                Semantics(
+                  label: 'Marcar ${task.title} como completada',
+                  child: Checkbox(
+                    value: task.isCompleted,
+                    onChanged: (value) {
+                      if (value == null) return;
+                      context.read<TaskBloc>().add(
+                            ToggleTaskCompletionEvent(
+                              uuid: task.uuid,
+                              isCompleted: value,
+                            ),
+                          );
+                    },
+                  ),
                 ),
                 Expanded(
                   child: Text(
@@ -202,7 +205,8 @@ class _TasksPageState extends State<TasksPage> {
                 Chip(
                   label: Text(
                     priorityInfo.label,
-                    style: TextStyle(fontSize: 11, color: priorityInfo.fg),
+                    style: theme.textTheme.labelSmall
+                        ?.copyWith(color: priorityInfo.fg),
                   ),
                   backgroundColor: priorityInfo.bg,
                   padding: EdgeInsets.zero,
@@ -233,29 +237,33 @@ class _TasksPageState extends State<TasksPage> {
                     ),
                   ),
                   if (!task.isCompleted)
-                    TextButton.icon(
-                      icon: const Icon(Icons.play_arrow, size: 18),
-                      label: const Text('Enfocar'),
-                      onPressed: () async {
-                        final pomodoroBloc = context.read<PomodoroBloc>();
-                        await Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider<PomodoroBloc>.value(
-                              value: pomodoroBloc,
-                              child: PomodoroTimerPage(
-                                taskId: task.uuid,
-                                taskTitle: task.title,
+                    Semantics(
+                      label: 'Iniciar enfoque para ${task.title}',
+                      excludeSemantics: true,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.play_arrow, size: 18),
+                        label: const Text('Enfocar'),
+                        onPressed: () async {
+                          final pomodoroBloc = context.read<PomodoroBloc>();
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => BlocProvider<PomodoroBloc>.value(
+                                value: pomodoroBloc,
+                                child: PomodoroTimerPage(
+                                  taskId: task.uuid,
+                                  taskTitle: task.title,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                        if (context.mounted) {
-                          context.read<TaskBloc>().add(LoadTasksEvent());
-                        }
-                      },
+                          );
+                          if (context.mounted) {
+                            context.read<TaskBloc>().add(LoadTasksEvent());
+                          }
+                        },
+                      ),
                     ),
                   IconButton(
-                    tooltip: 'Eliminar tarea',
+                    tooltip: 'Eliminar tarea ${task.title}',
                     icon: Icon(Icons.delete_outline,
                         color: theme.colorScheme.error),
                     onPressed: () => context
@@ -285,8 +293,8 @@ class _TasksPageState extends State<TasksPage> {
       case TaskPriority.high:
         return (
           label: 'Alta',
-          bg: Colors.orange.shade100,
-          fg: Colors.orange.shade900,
+          bg: theme.colorScheme.tertiaryContainer,
+          fg: theme.colorScheme.onTertiaryContainer,
         );
       case TaskPriority.medium:
         return (
@@ -357,16 +365,19 @@ class _TasksPageState extends State<TasksPage> {
                   ),
                   const SizedBox(height: 16),
                   Text('Pomodoros estimados: $estimatedPomodoros'),
-                  Slider(
-                    value: estimatedPomodoros.toDouble(),
-                    min: 1,
-                    max: 8,
-                    divisions: 7,
-                    label: '$estimatedPomodoros',
-                    onChanged: (value) {
-                      setDialogState(
-                          () => estimatedPomodoros = value.round());
-                    },
+                  Semantics(
+                    label: 'Pomodoros estimados',
+                    child: Slider(
+                      value: estimatedPomodoros.toDouble(),
+                      min: 1,
+                      max: 8,
+                      divisions: 7,
+                      label: '$estimatedPomodoros',
+                      onChanged: (value) {
+                        setDialogState(
+                            () => estimatedPomodoros = value.round());
+                      },
+                    ),
                   ),
                 ],
               ),

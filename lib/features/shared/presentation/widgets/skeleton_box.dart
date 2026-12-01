@@ -61,28 +61,32 @@ class DashboardCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
-      child: Padding(
-        padding: EdgeInsets.all(20),
-        child: Row(
-          children: [
-            SkeletonBox(
-              width: 44,
-              height: 44,
-              borderRadius: BorderRadius.all(Radius.circular(22)),
-            ),
-            SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonBox(width: 160, height: 16),
-                  SizedBox(height: 10),
-                  SkeletonBox(height: 12),
-                ],
+    return Semantics(
+      label: 'Cargando contenido',
+      excludeSemantics: true,
+      child: const Card(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Row(
+            children: [
+              SkeletonBox(
+                width: 44,
+                height: 44,
+                borderRadius: BorderRadius.all(Radius.circular(22)),
               ),
-            ),
-          ],
+              SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SkeletonBox(width: 160, height: 16),
+                    SizedBox(height: 10),
+                    SkeletonBox(height: 12),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -253,23 +253,29 @@ class _DigitalWellbeingPageState extends State<DigitalWellbeingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      usage.isLimitExceeded ? Icons.block : Icons.apps,
-                      color: usage.isLimitExceeded
-                          ? theme.colorScheme.error
-                          : theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      usage.appName,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        usage.isLimitExceeded ? Icons.block : Icons.apps,
+                        color: usage.isLimitExceeded
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.primary,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          usage.appName,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   _formatMinutes(usage.usageMinutes),
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -281,6 +287,8 @@ class _DigitalWellbeingPageState extends State<DigitalWellbeingPage> {
             const SizedBox(height: 12),
             LinearProgressIndicator(
               value: usage.progress,
+              semanticsLabel: 'Uso diario de ${usage.appName}',
+              semanticsValue: '${(usage.progress * 100).round()}%',
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
               valueColor: AlwaysStoppedAnimation<Color>(
                 usage.isLimitExceeded
@@ -292,16 +300,22 @@ class _DigitalWellbeingPageState extends State<DigitalWellbeingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  usage.limitMinutes > 0
-                      ? 'Límite: ${_formatMinutes(usage.limitMinutes)}'
-                      : 'Sin límite configurado',
-                  style: theme.textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    usage.limitMinutes > 0
+                        ? 'Límite: ${_formatMinutes(usage.limitMinutes)}'
+                        : 'Sin límite configurado',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
-                TextButton.icon(
-                  icon: const Icon(Icons.timer_outlined, size: 18),
-                  label: const Text('Ajustar'),
-                  onPressed: () => _showLimitDialog(context, usage),
+                Semantics(
+                  label: 'Ajustar límite para ${usage.appName}',
+                  excludeSemantics: true,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.timer_outlined, size: 18),
+                    label: const Text('Ajustar'),
+                    onPressed: () => _showLimitDialog(context, usage),
+                  ),
                 ),
               ],
             ),
@@ -324,15 +338,18 @@ class _DigitalWellbeingPageState extends State<DigitalWellbeingPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('${_formatMinutes(selectedMinutes)} al día'),
-                Slider(
-                  value: selectedMinutes.toDouble(),
-                  min: 0,
-                  max: 240,
-                  divisions: 16,
-                  label: _formatMinutes(selectedMinutes),
-                  onChanged: (value) {
-                    setDialogState(() => selectedMinutes = value.toInt());
-                  },
+                Semantics(
+                  label: 'Límite diario en minutos para ${usage.appName}',
+                  child: Slider(
+                    value: selectedMinutes.toDouble(),
+                    min: 0,
+                    max: 240,
+                    divisions: 16,
+                    label: _formatMinutes(selectedMinutes),
+                    onChanged: (value) {
+                      setDialogState(() => selectedMinutes = value.toInt());
+                    },
+                  ),
                 ),
               ],
             );

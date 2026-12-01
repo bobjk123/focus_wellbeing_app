@@ -145,13 +145,18 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.park, color: Colors.green),
-                            SizedBox(width: 8),
-                            Text('Especie a plantar:',
-                                style: TextStyle(fontWeight: FontWeight.bold)),
-                          ],
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(Icons.park, color: theme.colorScheme.primary),
+                              const SizedBox(width: 8),
+                              const Flexible(
+                                child: Text('Especie a plantar:',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold)),
+                              ),
+                            ],
+                          ),
                         ),
                         DropdownButton<String>(
                           value: _selectedTreeSpecies,
@@ -205,7 +210,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage> {
                             _isRunning ? 'EN CONCENTRACIÓN' : 'EN PAUSA',
                             style: theme.textTheme.labelMedium?.copyWith(
                               letterSpacing: 1.5,
-                              color: theme.colorScheme.outline,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -232,28 +237,37 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage> {
                             Icon(Icons.psychology,
                                 color: theme.colorScheme.primary),
                             const SizedBox(width: 8),
-                            Text('Nivel de fatiga percibida (1 a 5):',
-                                style: theme.textTheme.titleMedium),
+                            Expanded(
+                              child: Text('Nivel de fatiga percibida (1 a 5):',
+                                  style: theme.textTheme.titleMedium),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Slider(
-                          value: _fatigueRating.toDouble(),
-                          min: 1,
-                          max: 5,
-                          divisions: 4,
-                          label: 'Nivel $_fatigueRating',
-                          onChanged: (value) {
-                            setState(() => _fatigueRating = value.toInt());
-                          },
+                        Semantics(
+                          label: 'Nivel de fatiga percibida de 1 a 5',
+                          child: Slider(
+                            value: _fatigueRating.toDouble(),
+                            min: 1,
+                            max: 5,
+                            divisions: 4,
+                            label: 'Nivel $_fatigueRating',
+                            onChanged: (value) {
+                              setState(() => _fatigueRating = value.toInt());
+                            },
+                          ),
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('1 (Energizado)',
-                                style: theme.textTheme.bodySmall),
-                            Text('5 (Agotado)',
-                                style: theme.textTheme.bodySmall),
+                            Flexible(
+                              child: Text('1 (Energizado)',
+                                  style: theme.textTheme.bodySmall),
+                            ),
+                            Flexible(
+                              child: Text('5 (Agotado)',
+                                  style: theme.textTheme.bodySmall),
+                            ),
                           ],
                         ),
                       ],
@@ -270,10 +284,14 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage> {
                       iconSize: 32,
                       onPressed: _resetTimer,
                       icon: const Icon(Icons.refresh),
+                      tooltip: 'Reiniciar temporizador',
                     ),
                     const SizedBox(width: 24),
                     FloatingActionButton.large(
                       onPressed: _isRunning ? _pauseTimer : _startTimer,
+                      tooltip: _isRunning
+                          ? 'Pausar temporizador'
+                          : 'Iniciar temporizador',
                       child: Icon(_isRunning ? Icons.pause : Icons.play_arrow),
                     ),
                     const SizedBox(width: 24),
@@ -304,7 +322,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage> {
           children: [
             Icon(Icons.check_circle, color: Colors.green),
             SizedBox(width: 8),
-            Text('¡Sesión Completada!'),
+            Expanded(child: Text('¡Sesión Completada!')),
           ],
         ),
         content: Column(

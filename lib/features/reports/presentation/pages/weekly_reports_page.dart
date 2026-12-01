@@ -22,6 +22,15 @@ class WeeklyReportsPage extends StatefulWidget {
 
 class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
   static const List<String> _weekDays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  static const List<String> _fullWeekDays = [
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
+    'Domingo',
+  ];
 
   List<double> _weeklyFocusMinutes = List<double>.filled(7, 0);
   List<UsageLimit> _usageLimits = [];
@@ -146,8 +155,9 @@ class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
                                 const SizedBox(height: 24),
 
                                 // Gráfico de Barras Semanal
-                                SizedBox(
-                                  height: 140,
+                                ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(minHeight: 140),
                                   child: Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
@@ -160,42 +170,47 @@ class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
                                           : (value / _maxFocusValue)
                                               .clamp(0.1, 1.0);
 
-                                      return Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            '${value.toInt()}m',
-                                            style: theme.textTheme.labelSmall
-                                                ?.copyWith(
-                                              color: theme.colorScheme
-                                                  .onPrimaryContainer,
+                                      return Semantics(
+                                        label:
+                                            '${_fullWeekDays[index]}: ${value.toInt()} minutos de enfoque',
+                                        excludeSemantics: true,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              '${value.toInt()}m',
+                                              style: theme.textTheme.labelSmall
+                                                  ?.copyWith(
+                                                color: theme.colorScheme
+                                                    .onPrimaryContainer,
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          AnimatedContainer(
-                                            duration: const Duration(
-                                                milliseconds: 300),
-                                            width: 22,
-                                            height: 80 * heightFactor,
-                                            decoration: BoxDecoration(
-                                              color: theme.colorScheme
-                                                  .onPrimaryContainer,
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
+                                            const SizedBox(height: 6),
+                                            AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 22,
+                                              height: 80 * heightFactor,
+                                              decoration: BoxDecoration(
+                                                color: theme.colorScheme
+                                                    .onPrimaryContainer,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            _weekDays[index],
-                                            style: theme.textTheme.bodyMedium
-                                                ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: theme.colorScheme
-                                                  .onPrimaryContainer,
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              _weekDays[index],
+                                              style: theme.textTheme.bodyMedium
+                                                  ?.copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                color: theme.colorScheme
+                                                    .onPrimaryContainer,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       );
                                     }),
                                   ),
@@ -207,10 +222,13 @@ class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
                         const SizedBox(height: 24),
 
                         // 2. Sección de Cumplimiento de Límites por Aplicación
-                        Text(
-                          'Límites y Bienestar por App',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Límites y Bienestar por App',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -270,26 +288,34 @@ class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              exceeded
-                                                  ? Icons.block
-                                                  : Icons.apps_outlined,
-                                              color: exceeded
-                                                  ? theme.colorScheme.error
-                                                  : theme.colorScheme.primary,
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Text(
-                                              app.appName,
-                                              style: theme.textTheme.titleMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.bold,
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                exceeded
+                                                    ? Icons.block
+                                                    : Icons.apps_outlined,
+                                                color: exceeded
+                                                    ? theme.colorScheme.error
+                                                    : theme.colorScheme.primary,
                                               ),
-                                            ),
-                                          ],
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Text(
+                                                  app.appName,
+                                                  style: theme
+                                                      .textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
+                                        const SizedBox(width: 8),
                                         Chip(
                                           padding: EdgeInsets.zero,
                                           label: Text(
@@ -318,6 +344,10 @@ class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
                                     const SizedBox(height: 12),
                                     LinearProgressIndicator(
                                       value: progress,
+                                      semanticsLabel:
+                                          'Cumplimiento semanal de ${app.appName}',
+                                      semanticsValue:
+                                          '${(progress * 100).toInt()}%',
                                       backgroundColor: theme
                                           .colorScheme.surfaceContainerHighest,
                                       valueColor: AlwaysStoppedAnimation<Color>(
@@ -331,11 +361,13 @@ class _WeeklyReportsPageState extends State<WeeklyReportsPage> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(
-                                          limit > 0
-                                              ? 'Uso: ${used}m / Límite: ${limit}m'
-                                              : 'Uso: ${used}m (Sin límite)',
-                                          style: theme.textTheme.bodySmall,
+                                        Expanded(
+                                          child: Text(
+                                            limit > 0
+                                                ? 'Uso: ${used}m / Límite: ${limit}m'
+                                                : 'Uso: ${used}m (Sin límite)',
+                                            style: theme.textTheme.bodySmall,
+                                          ),
                                         ),
                                         Text(
                                           '${(progress * 100).toInt()}%',

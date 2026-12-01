@@ -98,6 +98,7 @@ class _ForestViewPageState extends State<ForestViewPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
+            tooltip: 'Información del bosque',
             onPressed: () => _showForestSummaryDialog(context),
           ),
         ],
@@ -129,10 +130,15 @@ class _ForestViewPageState extends State<ForestViewPage> {
                       },
                     ),
                     Chip(
-                      avatar:
-                          const Icon(Icons.park, color: Colors.green, size: 18),
-                      label: Text('$_completedTreesCount Árboles'),
-                      backgroundColor: Colors.green.shade50,
+                      avatar: Icon(Icons.park,
+                          color: theme.colorScheme.onPrimaryContainer,
+                          size: 18),
+                      label: Text(
+                        '$_completedTreesCount Árboles',
+                        style: TextStyle(
+                            color: theme.colorScheme.onPrimaryContainer),
+                      ),
+                      backgroundColor: theme.colorScheme.primaryContainer,
                     ),
                   ],
                 ),
@@ -256,81 +262,98 @@ class _ForestViewPageState extends State<ForestViewPage> {
 
   Widget _buildTreePlot(BuildContext context, PlantTree tree) {
     final bool isCompleted = tree.status == TreeStatus.completed;
+    final theme = Theme.of(context);
+    final bgColor = isCompleted
+        ? theme.colorScheme.primaryContainer
+        : theme.colorScheme.surfaceContainerHighest;
+    final fgColor = isCompleted
+        ? theme.colorScheme.onPrimaryContainer
+        : theme.colorScheme.onSurfaceVariant;
+    final borderColor = isCompleted
+        ? theme.colorScheme.primary
+        : theme.colorScheme.outlineVariant;
 
-    return InkWell(
-      onTap: () => _showTreeDetailModal(context, tree),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isCompleted ? Colors.green.shade50 : Colors.brown.shade50,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isCompleted ? Colors.green.shade400 : Colors.brown.shade300,
+    return Semantics(
+      button: true,
+      label:
+          '${tree.species}, ${isCompleted ? 'completado' : 'marchitado'}, ${tree.growthDurationMinutes} minutos',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _showTreeDetailModal(context, tree),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(15),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isCompleted ? Icons.park : Icons.nature_outlined,
-              size: 40,
-              color:
-                  isCompleted ? Colors.green.shade700 : Colors.brown.shade400,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tree.species,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color:
-                    isCompleted ? Colors.green.shade900 : Colors.brown.shade700,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isCompleted ? Icons.park : Icons.nature_outlined,
+                size: 36,
+                color: fgColor,
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  tree.species,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: fgColor,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildEmptyPlot() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.green.shade50.withAlpha(100),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.green.shade200,
-          style: BorderStyle.solid,
+    final theme = Theme.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface.withAlpha(140),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant,
+            style: BorderStyle.solid,
+          ),
         ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.add_circle_outline,
-          color: Colors.green.shade300,
-          size: 24,
+        child: Center(
+          child: Icon(
+            Icons.add_circle_outline,
+            color: theme.colorScheme.outline,
+            size: 24,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildStatColumn(String label, String value, IconData icon) {
+    final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            Icon(icon, size: 18, color: Colors.teal),
+            Icon(icon, size: 18, color: theme.colorScheme.primary),
             const SizedBox(width: 6),
-            Text(label,
-                style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 4),
@@ -364,11 +387,13 @@ class _ForestViewPageState extends State<ForestViewPage> {
                   size: 32,
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  tree.species,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                Expanded(
+                  child: Text(
+                    tree.species,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
                 ),
               ],
             ),
