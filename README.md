@@ -80,7 +80,13 @@ existentes y se verificó su ejecución en Windows y Android:
   mientras que Gradle advierte sobre la futura migración de
   `workmanager_android` al Kotlin integrado y sobre el acceso nativo de Java.
 
-### Cambios recientes — 26 de noviembre de 2026
+### Cambios recientes — 1 de diciembre de 2026
+
+- **Gestión de Tareas (`user_tasks`)**: Se implementó el módulo `tasks` (`TaskLocalDataSource`, `TaskRepository`, `TaskBloc`, `TasksPage`) con persistencia cifrada en SQLite/SQLCipher (`getUserTasks`, `saveUserTask`, `toggleTaskCompletion`, `deleteUserTask`).
+- **Integración con Pomodoro y Dashboard**: Se añadió la pestaña **Tareas** en `DashboardPage`, incremento automático de `completed_pomodoros` al completar una sesión exitosa y selección automática de la tarea activa para el temporizador y Google Calendar.
+- **Pruebas**: Cobertura ampliada a `29/29` pruebas exitosas (`flutter analyze` limpio).
+
+### Cambios anteriores — 26 de noviembre de 2026
 
 - **Estadísticas reales del sistema (`SystemUsageStatsService`)**: Se implementó el canal `com.wellbeing.focus_wellbeing_app/usage_stats` en Dart, Android (`UsageStatsManager` + `AppOpsManager` y permiso `PACKAGE_USAGE_STATS`) y Windows (Win32 `GetForegroundWindow` / `QueryFullProcessImageNameW`), sincronizando el uso real con `UsageRepositoryImpl`.
 - **Permisos en UI**: Se añadió la tarjeta de solicitud de acceso a estadísticas de uso en `DigitalWellbeingPage` para Android.

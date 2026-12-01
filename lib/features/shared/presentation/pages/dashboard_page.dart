@@ -13,6 +13,11 @@ import '../../../focus_pomodoro/presentation/bloc/pomodoro_state.dart';
 import '../../../focus_pomodoro/presentation/pages/forest_view_page.dart';
 import '../../../focus_pomodoro/presentation/pages/pomodoro_timer_page.dart';
 import '../../../reports/presentation/pages/weekly_reports_page.dart';
+import '../../../tasks/presentation/bloc/task_bloc.dart';
+import '../../../tasks/presentation/bloc/task_event.dart';
+import '../../../tasks/presentation/bloc/task_state.dart';
+import '../../../tasks/presentation/pages/tasks_page.dart';
+import '../../data/models/app_entities.dart';
 import '../widgets/skeleton_box.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -29,12 +34,14 @@ class _DashboardPageState extends State<DashboardPage> {
   void initState() {
     super.initState();
     context.read<PomodoroBloc>().add(LoadDailyForestStatsEvent());
+    context.read<TaskBloc>().add(LoadTasksEvent());
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       _buildHomeDashboard(context),
+      const TasksPage(),
       const ForestViewPage(),
       const DigitalWellbeingPage(),
       const WeeklyReportsPage(),
@@ -66,15 +73,17 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
           floatingActionButton: _selectedIndex == 0
               ? FloatingActionButton.extended(
+                  heroTag: 'dashboard_focus_fab',
                   onPressed: () {
                     final pomodoroBloc = context.read<PomodoroBloc>();
+                    final activeTask = _resolveActiveTask(context);
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => BlocProvider<PomodoroBloc>.value(
                           value: pomodoroBloc,
-                          child: const PomodoroTimerPage(
-                            taskId: 'task_001',
-                            taskTitle: 'Desarrollo de App Flutter',
+                          child: PomodoroTimerPage(
+                            taskId: activeTask.id,
+                            taskTitle: activeTask.title,
                           ),
                         ),
                       ),
@@ -95,6 +104,10 @@ class _DashboardPageState extends State<DashboardPage> {
         selectedIcon: Icon(Icons.dashboard),
         label: 'Inicio'),
     NavigationDestination(
+        icon: Icon(Icons.checklist_outlined),
+        selectedIcon: Icon(Icons.checklist),
+        label: 'Tareas'),
+    NavigationDestination(
         icon: Icon(Icons.park_outlined),
         selectedIcon: Icon(Icons.park),
         label: 'Bosque'),
@@ -114,6 +127,10 @@ class _DashboardPageState extends State<DashboardPage> {
         selectedIcon: Icon(Icons.dashboard),
         label: Text('Inicio')),
     NavigationRailDestination(
+        icon: Icon(Icons.checklist_outlined),
+        selectedIcon: Icon(Icons.checklist),
+        label: Text('Tareas')),
+    NavigationRailDestination(
         icon: Icon(Icons.park_outlined),
         selectedIcon: Icon(Icons.park),
         label: Text('Bosque')),
@@ -126,6 +143,20 @@ class _DashboardPageState extends State<DashboardPage> {
         selectedIcon: Icon(Icons.insights),
         label: Text('Reportes')),
   ];
+
+  ({String id, String title}) _resolveActiveTask(BuildContext context) {
+    final taskState = context.read<TaskBloc>().state;
+    if (taskState is TasksLoadedState) {
+      final pending = taskState.tasks.cast<UserTask?>().firstWhere(
+            (t) => t != null && !t.isCompleted,
+            orElse: () => null,
+          );
+      if (pending != null) {
+        return (id: pending.uuid, title: pending.title);
+      }
+    }
+    return (id: 'task_001', title: 'Desarrollo de App Flutter');
+  }
 
   void _selectDestination(int index) => setState(() => _selectedIndex = index);
 
@@ -305,9 +336,10 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _requestDefaultSchedule(BuildContext context) {
+    final activeTask = _resolveActiveTask(context);
     context.read<CalendarSyncBloc>().add(RequestFocusBlockScheduleEvent(
-          taskId: 'task_001',
-          taskTitle: 'Desarrollo de App Flutter',
+          taskId: activeTask.id,
+          taskTitle: activeTask.title,
           durationMinutes: 25,
           preferredStart: DateTime.now(),
         ));

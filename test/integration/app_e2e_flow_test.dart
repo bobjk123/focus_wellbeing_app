@@ -13,6 +13,9 @@ import 'package:focus_wellbeing_app/features/focus_pomodoro/presentation/bloc/po
 import 'package:focus_wellbeing_app/features/focus_pomodoro/presentation/bloc/pomodoro_event.dart';
 import 'package:focus_wellbeing_app/features/focus_pomodoro/presentation/bloc/pomodoro_state.dart';
 import 'package:focus_wellbeing_app/features/shared/presentation/pages/dashboard_page.dart';
+import 'package:focus_wellbeing_app/features/tasks/presentation/bloc/task_bloc.dart';
+import 'package:focus_wellbeing_app/features/tasks/presentation/bloc/task_event.dart';
+import 'package:focus_wellbeing_app/features/tasks/presentation/bloc/task_state.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockPomodoroBloc extends MockBloc<PomodoroEvent, PomodoroState>
@@ -26,18 +29,22 @@ class MockDigitalWellbeingBloc
     extends MockBloc<DigitalWellbeingEvent, DigitalWellbeingState>
     implements DigitalWellbeingBloc {}
 
+class MockTaskBloc extends MockBloc<TaskEvent, TaskState> implements TaskBloc {}
+
 void main() {
   testWidgets(
-      'Flujo E2E completo: navega por Inicio, Bosque, Bienestar, Reportes y abre Temporizador',
+      'Flujo E2E completo: navega por Inicio, Tareas, Bosque, Bienestar, Reportes y abre Temporizador',
       (tester) async {
     final pomodoroBloc = MockPomodoroBloc();
     final calendarBloc = MockCalendarSyncBloc();
     final wellbeingBloc = MockDigitalWellbeingBloc();
+    final taskBloc = MockTaskBloc();
 
     when(() => pomodoroBloc.state).thenReturn(
       DailyForestStatsLoadedState(treesPlanted: 2, focusMinutes: 50),
     );
     when(() => calendarBloc.state).thenReturn(CalendarSyncInitialState());
+    when(() => taskBloc.state).thenReturn(TasksLoadedState(const []));
     when(() => wellbeingBloc.state).thenReturn(
       WellbeingLoadedState(
         totalScreenTimeMinutes: 45,
@@ -60,6 +67,7 @@ void main() {
             BlocProvider<PomodoroBloc>.value(value: pomodoroBloc),
             BlocProvider<CalendarSyncBloc>.value(value: calendarBloc),
             BlocProvider<DigitalWellbeingBloc>.value(value: wellbeingBloc),
+            BlocProvider<TaskBloc>.value(value: taskBloc),
           ],
           child: const DashboardPage(),
         ),
@@ -71,7 +79,12 @@ void main() {
     expect(find.text('2 árboles plantados (50 min de enfoque)'), findsOneWidget);
     expect(find.text('45 min consumidos hoy'), findsOneWidget);
 
-    // 2. Navegar a Bosque
+    // 2. Navegar a Tareas
+    await tester.tap(find.text('Tareas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mis Tareas'), findsOneWidget);
+
+    // 3. Navegar a Bosque
     await tester.tap(find.text('Bosque'));
     await tester.pumpAndSettle();
     expect(find.text('Mi Bosque Virtual'), findsOneWidget);

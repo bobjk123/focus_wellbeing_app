@@ -106,11 +106,88 @@ class SqliteDatabase {
         _plantTreeValues(tree),
       );
       tree.id = _database.lastInsertRowId;
+
+      if (session.isSuccessful) {
+        _database.execute(
+          '''
+          UPDATE user_tasks
+          SET completed_pomodoros = completed_pomodoros + 1,
+              updated_at = ?
+          WHERE uuid = ?
+          ''',
+          [DateTime.now().millisecondsSinceEpoch, session.taskId],
+        );
+      }
+
       _database.execute('COMMIT');
     } catch (_) {
       _database.execute('ROLLBACK');
       rethrow;
     }
+  }
+
+  Future<List<UserTask>> getUserTasks() async {
+    final rows = _database.select(
+      '''
+      SELECT * FROM user_tasks
+      ORDER BY is_completed ASC, priority DESC, created_at DESC
+      ''',
+    );
+    return rows.map(_userTaskFromRow).toList();
+  }
+
+  Future<void> saveUserTask(UserTask task) async {
+    _database.execute(
+      '''
+      INSERT INTO user_tasks (
+        id, uuid, title, description, priority, estimated_pomodoros,
+        completed_pomodoros, due_date, is_completed, calendar_event_id,
+        created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(uuid) DO UPDATE SET
+        title = excluded.title,
+        description = excluded.description,
+        priority = excluded.priority,
+        estimated_pomodoros = excluded.estimated_pomodoros,
+        completed_pomodoros = excluded.completed_pomodoros,
+        due_date = excluded.due_date,
+        is_completed = excluded.is_completed,
+        calendar_event_id = excluded.calendar_event_id,
+        updated_at = excluded.updated_at
+      ''',
+      [
+        task.id == 0 ? null : task.id,
+        task.uuid,
+        task.title,
+        task.description,
+        task.priority.index,
+        task.estimatedPomodoros,
+        task.completedPomodoros,
+        task.dueDate?.millisecondsSinceEpoch,
+        task.isCompleted ? 1 : 0,
+        task.calendarEventId,
+        task.createdAt.millisecondsSinceEpoch,
+        task.updatedAt.millisecondsSinceEpoch,
+      ],
+    );
+    if (task.id == 0) {
+      task.id = _database.lastInsertRowId;
+    }
+  }
+
+  Future<void> toggleTaskCompletion(String uuid, bool isCompleted) async {
+    _database.execute(
+      '''
+      UPDATE user_tasks
+      SET is_completed = ?, updated_at = ?
+      WHERE uuid = ?
+      ''',
+      [isCompleted ? 1 : 0, DateTime.now().millisecondsSinceEpoch, uuid],
+    );
+  }
+
+  Future<void> deleteUserTask(String uuid) async {
+    _database.execute('DELETE FROM user_tasks WHERE uuid = ?', [uuid]);
   }
 
   Future<DailyForestStats> getDailyForestStats() async {
@@ -240,6 +317,26 @@ class SqliteDatabase {
         last_updated INTEGER NOT NULL
       )
     ''');
+  }
+
+  static UserTask _userTaskFromRow(Row row) {
+    final dueMs = row['due_date'] as int?;
+    return UserTask()
+      ..id = row['id'] as int
+      ..uuid = row['uuid'] as String
+      ..title = row['title'] as String
+      ..description = row['description'] as String?
+      ..priority = TaskPriority.values[row['priority'] as int]
+      ..estimatedPomodoros = row['estimated_pomodoros'] as int
+      ..completedPomodoros = row['completed_pomodoros'] as int
+      ..dueDate =
+          dueMs == null ? null : DateTime.fromMillisecondsSinceEpoch(dueMs)
+      ..isCompleted = row['is_completed'] == 1
+      ..calendarEventId = row['calendar_event_id'] as String?
+      ..createdAt =
+          DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int)
+      ..updatedAt =
+          DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int);
   }
 
   static PlantTree _plantTreeFromRow(Row row) => PlantTree()

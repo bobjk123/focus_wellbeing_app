@@ -13,6 +13,9 @@ import 'package:focus_wellbeing_app/features/focus_pomodoro/presentation/bloc/po
 import 'package:focus_wellbeing_app/features/focus_pomodoro/presentation/bloc/pomodoro_state.dart';
 import 'package:focus_wellbeing_app/features/shared/presentation/pages/dashboard_page.dart';
 import 'package:focus_wellbeing_app/features/shared/presentation/widgets/skeleton_box.dart';
+import 'package:focus_wellbeing_app/features/tasks/presentation/bloc/task_bloc.dart';
+import 'package:focus_wellbeing_app/features/tasks/presentation/bloc/task_event.dart';
+import 'package:focus_wellbeing_app/features/tasks/presentation/bloc/task_state.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockPomodoroBloc extends MockBloc<PomodoroEvent, PomodoroState>
@@ -26,20 +29,25 @@ class MockDigitalWellbeingBloc
     extends MockBloc<DigitalWellbeingEvent, DigitalWellbeingState>
     implements DigitalWellbeingBloc {}
 
+class MockTaskBloc extends MockBloc<TaskEvent, TaskState> implements TaskBloc {}
+
 void main() {
   late MockPomodoroBloc mockPomodoroBloc;
   late MockCalendarSyncBloc mockCalendarSyncBloc;
   late MockDigitalWellbeingBloc mockWellbeingBloc;
+  late MockTaskBloc mockTaskBloc;
 
   setUp(() {
     mockPomodoroBloc = MockPomodoroBloc();
     mockCalendarSyncBloc = MockCalendarSyncBloc();
     mockWellbeingBloc = MockDigitalWellbeingBloc();
+    mockTaskBloc = MockTaskBloc();
 
     when(() => mockPomodoroBloc.state).thenReturn(PomodoroInitialState());
     when(() => mockCalendarSyncBloc.state)
         .thenReturn(CalendarSyncInitialState());
     when(() => mockWellbeingBloc.state).thenReturn(WellbeingLoadingState());
+    when(() => mockTaskBloc.state).thenReturn(TasksLoadedState(const []));
   });
 
   Widget buildSubject() {
@@ -49,6 +57,7 @@ void main() {
           BlocProvider<PomodoroBloc>.value(value: mockPomodoroBloc),
           BlocProvider<CalendarSyncBloc>.value(value: mockCalendarSyncBloc),
           BlocProvider<DigitalWellbeingBloc>.value(value: mockWellbeingBloc),
+          BlocProvider<TaskBloc>.value(value: mockTaskBloc),
         ],
         child: const DashboardPage(),
       ),

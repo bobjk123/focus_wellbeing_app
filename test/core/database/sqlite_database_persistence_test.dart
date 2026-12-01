@@ -34,6 +34,18 @@ void main() {
         );
 
         final now = DateTime.now();
+        final task = UserTask()
+          ..uuid = 'task-001'
+          ..title = 'Escribir pruebas'
+          ..description = 'Cobertura de tareas'
+          ..priority = TaskPriority.high
+          ..estimatedPomodoros = 3
+          ..completedPomodoros = 0
+          ..isCompleted = false
+          ..createdAt = now
+          ..updatedAt = now;
+        await db1.saveUserTask(task);
+
         final session = PomodoroSession()
           ..uuid = 'sess-001'
           ..taskId = 'task-001'
@@ -75,6 +87,7 @@ void main() {
         final trees = await db2.getPlantTrees();
         final limits = await db2.getUsageLimits();
         final weeklyMinutes = await db2.getWeeklyFocusMinutes(referenceDate: now);
+        final tasks = await db2.getUserTasks();
 
         expect(stats.treesPlanted, equals(1));
         expect(stats.focusMinutes, equals(25));
@@ -85,6 +98,15 @@ void main() {
         expect(limits.first.dailyLimitMinutes, equals(30));
         expect(weeklyMinutes.length, equals(7));
         expect(weeklyMinutes[now.weekday - DateTime.monday], equals(25));
+        expect(tasks.length, equals(1));
+        expect(tasks.first.title, equals('Escribir pruebas'));
+        expect(tasks.first.completedPomodoros, equals(1));
+
+        await db2.toggleTaskCompletion('task-001', true);
+        expect((await db2.getUserTasks()).first.isCompleted, isTrue);
+
+        await db2.deleteUserTask('task-001');
+        expect(await db2.getUserTasks(), isEmpty);
 
         await db2.close();
         expect(File(p.join(tempDir.path, sqliteDatabaseName)).existsSync(),

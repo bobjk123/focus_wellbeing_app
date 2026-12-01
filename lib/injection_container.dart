@@ -23,6 +23,10 @@ import 'features/digital_wellbeing/presentation/bloc/digital_wellbeing_bloc.dart
 import 'features/calendar_sync/data/datasources/calendar_sync_remote_datasource.dart';
 import 'features/calendar_sync/data/repositories/calendar_sync_repository_impl.dart';
 import 'features/calendar_sync/presentation/bloc/calendar_sync_bloc.dart';
+import 'features/tasks/data/datasources/task_local_datasource.dart';
+import 'features/tasks/data/repositories/task_repository_impl.dart';
+import 'features/tasks/domain/repositories/task_repository.dart';
+import 'features/tasks/presentation/bloc/task_bloc.dart';
 
 final sl = GetIt.instance; // sl = Service Locator
 
@@ -114,5 +118,16 @@ Future<void> initServiceLocator(
   // BLoC
   sl.registerFactory<CalendarSyncBloc>(
     () => CalendarSyncBloc(repository: sl()),
+  );
+
+  // Tareas (user_tasks)
+  sl.registerLazySingleton<TaskLocalDataSource>(
+    () => TaskLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<TaskRepository>(
+    () => TaskRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory<TaskBloc>(
+    () => TaskBloc(repository: sl()),
   );
 }
