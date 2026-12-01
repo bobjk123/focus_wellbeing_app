@@ -88,9 +88,12 @@ void main() {
         final limits = await db2.getUsageLimits();
         final weeklyMinutes = await db2.getWeeklyFocusMinutes(referenceDate: now);
         final tasks = await db2.getUserTasks();
+        final recentSessions = await db2.getRecentPomodoroSessions();
 
         expect(stats.treesPlanted, equals(1));
         expect(stats.focusMinutes, equals(25));
+        expect(recentSessions.length, equals(1));
+        expect(recentSessions.first.fatigueRating, equals(2));
         expect(trees.length, equals(1));
         expect(trees.first.species, equals('Roble Nobilis'));
         expect(limits.length, equals(1));

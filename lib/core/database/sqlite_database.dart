@@ -217,6 +217,16 @@ class SqliteDatabase {
     return rows.map(_plantTreeFromRow).toList();
   }
 
+  Future<List<PomodoroSession>> getRecentPomodoroSessions({
+    int limit = 10,
+  }) async {
+    final rows = _database.select(
+      'SELECT * FROM pomodoro_sessions ORDER BY start_time DESC LIMIT ?',
+      [limit],
+    );
+    return rows.map(_pomodoroSessionFromRow).toList();
+  }
+
   /// Devuelve los minutos de enfoque exitosos de lunes a domingo de la semana actual.
   Future<List<int>> getWeeklyFocusMinutes({DateTime? referenceDate}) async {
     final now = referenceDate ?? DateTime.now();
@@ -337,6 +347,23 @@ class SqliteDatabase {
           DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int)
       ..updatedAt =
           DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int);
+  }
+
+  static PomodoroSession _pomodoroSessionFromRow(Row row) {
+    final endMs = row['end_time'] as int?;
+    return PomodoroSession()
+      ..id = row['id'] as int
+      ..uuid = row['uuid'] as String
+      ..taskId = row['task_id'] as String
+      ..durationMinutes = row['duration_minutes'] as int
+      ..startTime =
+          DateTime.fromMillisecondsSinceEpoch(row['start_time'] as int)
+      ..endTime =
+          endMs == null ? null : DateTime.fromMillisecondsSinceEpoch(endMs)
+      ..isSuccessful = row['is_successful'] == 1
+      ..fatigueRating = row['fatigue_rating'] as int
+      ..calendarSyncStatus =
+          SyncStatus.values[row['calendar_sync_status'] as int];
   }
 
   static PlantTree _plantTreeFromRow(Row row) => PlantTree()

@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:focus_wellbeing_app/core/ai/entities/ai_recommendation.dart';
 import 'package:focus_wellbeing_app/features/calendar_sync/presentation/bloc/calendar_sync_bloc.dart';
 import 'package:focus_wellbeing_app/features/calendar_sync/presentation/bloc/calendar_sync_event.dart';
 import 'package:focus_wellbeing_app/features/calendar_sync/presentation/bloc/calendar_sync_state.dart';
@@ -50,7 +51,7 @@ void main() {
     when(() => mockTaskBloc.state).thenReturn(TasksLoadedState(const []));
   });
 
-  Widget buildSubject() {
+  Widget buildSubject({List<AiRecommendation>? recommendations}) {
     return MaterialApp(
       home: MultiBlocProvider(
         providers: [
@@ -59,7 +60,7 @@ void main() {
           BlocProvider<DigitalWellbeingBloc>.value(value: mockWellbeingBloc),
           BlocProvider<TaskBloc>.value(value: mockTaskBloc),
         ],
-        child: const DashboardPage(),
+        child: DashboardPage(initialRecommendations: recommendations),
       ),
     );
   }
@@ -101,5 +102,32 @@ void main() {
     expect(
         find.text('Inicio de sesión cancelado por el usuario.'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
+  });
+
+  testWidgets('muestra tarjeta de recomendación IA y permite aceptarla',
+      (tester) async {
+    final rec = AiRecommendation(
+      id: 'rec-1',
+      type: RecommendationType.restBreak,
+      title: 'Sugerencia de Descanso',
+      explanationXAI: 'Fatiga acumulada detectada.',
+      suggestedBreakMinutes: 15,
+      confidenceScore: 0.9,
+    );
+
+    await tester.pumpWidget(buildSubject(recommendations: [rec]));
+    await tester.pump();
+
+    expect(find.text('Sugerencia de Descanso'), findsOneWidget);
+    expect(find.text('Pausa de 15 min'), findsOneWidget);
+
+    await tester.tap(find.text('Pausa de 15 min'));
+    await tester.pump();
+
+    expect(find.text('Sugerencia de Descanso'), findsNothing);
+    expect(
+      find.text('Pausa de 15 min programada. Cuida tu bienestar.'),
+      findsOneWidget,
+    );
   });
 }

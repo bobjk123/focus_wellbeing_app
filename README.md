@@ -84,7 +84,8 @@ existentes y se verificó su ejecución en Windows y Android:
 
 - **Gestión de Tareas (`user_tasks`)**: Se implementó el módulo `tasks` (`TaskLocalDataSource`, `TaskRepository`, `TaskBloc`, `TasksPage`) con persistencia cifrada en SQLite/SQLCipher (`getUserTasks`, `saveUserTask`, `toggleTaskCompletion`, `deleteUserTask`).
 - **Integración con Pomodoro y Dashboard**: Se añadió la pestaña **Tareas** en `DashboardPage`, incremento automático de `completed_pomodoros` al completar una sesión exitosa y selección automática de la tarea activa para el temporizador y Google Calendar.
-- **Pruebas**: Cobertura ampliada a `29/29` pruebas exitosas (`flutter analyze` limpio).
+- **IA Local en Dashboard (`SlmEngine`)**: Se conectó `SlmEngine.evaluateCognitiveLoad()` con `getRecentPomodoroSessions()` en `DashboardPage` para mostrar tarjetas explicables (`AiRecommendationCard`) con acciones para aceptar o ignorar sugerencias de descanso.
+- **Pruebas**: Cobertura ampliada a `34/34` pruebas exitosas (`flutter analyze` limpio).
 
 ### Cambios anteriores — 26 de noviembre de 2026
 

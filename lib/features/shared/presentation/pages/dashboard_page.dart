@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:focus_wellbeing_app/core/ai/entities/ai_recommendation.dart';
+import 'package:focus_wellbeing_app/core/ai/slm_engine.dart';
+import 'package:focus_wellbeing_app/core/database/sqlite_database.dart';
+import 'package:focus_wellbeing_app/injection_container.dart' as di;
 
 import '../../../calendar_sync/presentation/bloc/calendar_sync_bloc.dart';
 import '../../../calendar_sync/presentation/bloc/calendar_sync_event.dart';
@@ -12,6 +16,7 @@ import '../../../focus_pomodoro/presentation/bloc/pomodoro_event.dart';
 import '../../../focus_pomodoro/presentation/bloc/pomodoro_state.dart';
 import '../../../focus_pomodoro/presentation/pages/forest_view_page.dart';
 import '../../../focus_pomodoro/presentation/pages/pomodoro_timer_page.dart';
+import '../../../focus_pomodoro/presentation/widgets/ai_recommendation_card.dart';
 import '../../../reports/presentation/pages/weekly_reports_page.dart';
 import '../../../tasks/presentation/bloc/task_bloc.dart';
 import '../../../tasks/presentation/bloc/task_event.dart';
@@ -21,7 +26,9 @@ import '../../data/models/app_entities.dart';
 import '../widgets/skeleton_box.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  final List<AiRecommendation>? initialRecommendations;
+
+  const DashboardPage({super.key, this.initialRecommendations});
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -29,12 +36,40 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   int _selectedIndex = 0;
+  List<AiRecommendation> _aiRecommendations = [];
 
   @override
   void initState() {
     super.initState();
     context.read<PomodoroBloc>().add(LoadDailyForestStatsEvent());
     context.read<TaskBloc>().add(LoadTasksEvent());
+    _loadAiRecommendations();
+  }
+
+  Future<void> _loadAiRecommendations() async {
+    if (widget.initialRecommendations != null) {
+      setState(() => _aiRecommendations = List.of(widget.initialRecommendations!));
+      return;
+    }
+    if (!di.sl.isRegistered<SlmEngine>() ||
+        !di.sl.isRegistered<SqliteDatabase>()) {
+      return;
+    }
+    try {
+      final db = di.sl<SqliteDatabase>();
+      final sessions = await db.getRecentPomodoroSessions();
+      final limits = await db.getUsageLimits();
+      final recs = await di.sl<SlmEngine>().evaluateCognitiveLoad(
+        recentSessions: sessions,
+        usageLimits: limits,
+        upcomingEvents: const [],
+      );
+      if (mounted) {
+        setState(() => _aiRecommendations = recs);
+      }
+    } catch (_) {
+      // Ignorar fallos no críticos en sugerencias locales.
+    }
   }
 
   @override
@@ -186,6 +221,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                           const SizedBox(height: 20),
                           _buildCalendarCard(context),
+                          ..._buildAiRecommendationSection(context),
                         ],
                       )
                     : Column(
@@ -196,6 +232,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           _buildCalendarCard(context),
                           const SizedBox(height: 20),
                           _buildWellbeingCard(),
+                          ..._buildAiRecommendationSection(context),
                         ],
                       ),
               ),
@@ -204,6 +241,40 @@ class _DashboardPageState extends State<DashboardPage> {
         },
       ),
     );
+  }
+
+  List<Widget> _buildAiRecommendationSection(BuildContext context) {
+    if (_aiRecommendations.isEmpty) return const [];
+    return [
+      const SizedBox(height: 20),
+      ..._aiRecommendations.map(
+        (rec) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: AiRecommendationCard(
+            recommendation: rec,
+            onAccept: () {
+              setState(() {
+                _aiRecommendations.removeWhere((item) => item.id == rec.id);
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    rec.suggestedBreakMinutes > 0
+                        ? 'Pausa de ${rec.suggestedBreakMinutes} min programada. Cuida tu bienestar.'
+                        : 'Sugerencia aplicada: ${rec.title}',
+                  ),
+                ),
+              );
+            },
+            onDismiss: () {
+              setState(() {
+                _aiRecommendations.removeWhere((item) => item.id == rec.id);
+              });
+            },
+          ),
+        ),
+      ),
+    ];
   }
 
   Widget _buildForestCard() {
